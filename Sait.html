@@ -1,0 +1,487 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Для тебя ❤️</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-family: 'Segoe UI', sans-serif;
+    background: linear-gradient(135deg,#ffc4dc,#ff82b4,#ffb6d5);
+    overflow-x: hidden;
+    padding: 20px 0;
+}
+
+.heart {
+    position: fixed;
+    color: white;
+    font-size: 24px;
+    animation: float 6s linear infinite;
+    opacity: .7;
+    pointer-events: none;
+}
+
+@keyframes float {
+    from { transform: translateY(100vh) rotate(0); }
+    to { transform: translateY(-10vh) rotate(360deg); }
+}
+
+.card {
+    width: 90%;
+    max-width: 430px;
+    padding: 35px 23px;
+    background: rgba(255,255,255,.94);
+    border-radius: 30px;
+    text-align: center;
+    box-shadow: 0 15px 50px #c84e8170;
+    position: relative;
+    z-index: 2;
+}
+
+.hidden { display:none !important; }
+
+.emoji {
+    font-size: 65px;
+    margin-bottom: 15px;
+}
+
+h1 {
+    color: #e74786;
+    font-size: 27px;
+    margin-bottom: 15px;
+}
+
+p {
+    color: #a64c75;
+    margin-bottom: 22px;
+}
+
+button {
+    border: none;
+    padding: 14px 25px;
+    border-radius: 30px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: .2s;
+}
+
+button:active {
+    transform: scale(.96);
+}
+
+.yes, .choice, .send {
+    background: #ff65a3;
+    color: white;
+    box-shadow: 0 5px 15px #ff65a355;
+}
+
+.no {
+    background: #eee;
+    color: #777;
+    position: relative;
+}
+
+.buttons {
+    display:flex;
+    justify-content:center;
+    gap:15px;
+    min-height:55px;
+}
+
+.choices {
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:12px;
+}
+
+.choice {
+    padding:17px 7px;
+}
+
+.field {
+    text-align:left;
+    margin: 18px 0;
+}
+
+.field label {
+    display:block;
+    color:#d64d88;
+    font-weight:bold;
+    margin-bottom:9px;
+}
+
+select, input, textarea {
+    width:100%;
+    padding:13px;
+    border:2px solid #ffc1d9;
+    border-radius:13px;
+    font-size:16px;
+    background:#fff8fb;
+    color:#99446b;
+    outline:none;
+}
+
+textarea {
+    resize:vertical;
+    min-height:80px;
+}
+
+input[type=checkbox] {
+    width:auto;
+    accent-color:#ff65a3;
+    margin-right:8px;
+}
+
+.food-option {
+    display:block;
+    text-align:left;
+    padding:10px;
+    background:#fff4f8;
+    border-radius:10px;
+    margin:7px 0;
+    color:#a64c75;
+}
+
+.send {
+    width:100%;
+    margin-top:15px;
+}
+
+.send:disabled {
+    opacity:.6;
+    cursor:wait;
+}
+
+.back {
+    background:#ffe5ef;
+    color:#d64d88;
+    margin-top:12px;
+}
+
+.final-text {
+    font-size:20px;
+    color:#e74786;
+    font-weight:bold;
+    line-height:1.6;
+}
+
+#status {
+    color:#d64d88;
+    margin-top:15px;
+    font-size:14px;
+}
+</style>
+</head>
+
+<body>
+
+<script>
+for(let i=0;i<22;i++){
+    let h=document.createElement("div");
+    h.className="heart";
+    h.innerHTML="♥";
+    h.style.left=Math.random()*100+"%";
+    h.style.animationDelay=Math.random()*6+"s";
+    h.style.animationDuration=(4+Math.random()*5)+"s";
+    document.body.appendChild(h);
+}
+</script>
+
+<!-- ПЕРВЫЙ ВОПРОС -->
+
+<div class="card" id="first">
+    <div class="emoji">🥺💗</div>
+    <h1>У меня к тебе вопрос...</h1>
+    <p>Ты пойдёшь со мной гулять?</p>
+
+    <div class="buttons">
+        <button class="yes" onclick="next()">Да ❤️</button>
+        <button class="no" id="no">Нет 🙈</button>
+    </div>
+</div>
+
+<!-- ВЫБОР МЕСТА -->
+
+<div class="card hidden" id="second">
+    <div class="emoji">😍</div>
+    <h1>Урааа!</h1>
+    <p>А куда мы с тобой пойдём?</p>
+
+    <div class="choices">
+        <button class="choice" onclick="choose('Каток ⛸️')">⛸️ Каток</button>
+        <button class="choice" onclick="choose('Кино 🎬')">🎬 Кино</button>
+        <button class="choice" onclick="choose('Кафе ☕')">☕ Кафе</button>
+        <button class="choice" onclick="choose('Прогулка 🌆')">🌆 Гулять</button>
+    </div>
+</div>
+
+<!-- ДОПОЛНИТЕЛЬНЫЕ ВОПРОСЫ -->
+
+<div class="card hidden" id="details">
+    <div class="emoji" id="detailEmoji">💕</div>
+    <h1 id="detailTitle"></h1>
+    <p id="detailDescription"></p>
+
+    <form id="answerForm">
+
+        <div id="extraFields"></div>
+
+        <div class="field">
+            <label>Может, хочешь что-нибудь добавить? 💌</label>
+            <textarea name="Пожелания"
+            placeholder="Напиши здесь свои пожелания..."></textarea>
+        </div>
+
+        <button class="send" type="submit" id="sendBtn">
+            Отправить ответы ❤️
+        </button>
+
+        <button type="button" class="back"
+        onclick="goBack()">Назад</button>
+
+        <div id="status"></div>
+    </form>
+</div>
+
+<!-- ФИНАЛ -->
+
+<div class="card hidden" id="third">
+    <div class="emoji">💞🥰</div>
+    <h1>Спасибо тебе!</h1>
+    <p class="final-text">
+        Я очень рад, что ты согласилась!
+        <br><br>
+        Буду ждать нашей встречи ❤️
+    </p>
+    <div class="emoji">😘</div>
+</div>
+
+<script>
+
+let selectedPlace = "";
+
+function next(){
+    document.getElementById("first").classList.add("hidden");
+    document.getElementById("second").classList.remove("hidden");
+}
+
+const no = document.getElementById("no");
+
+function moveNo(){
+    no.style.position="fixed";
+    no.style.left=Math.max(0,Math.random()*(window.innerWidth-110))+"px";
+    no.style.top=Math.max(0,Math.random()*(window.innerHeight-60))+"px";
+}
+
+no.addEventListener("mouseenter",moveNo);
+
+no.addEventListener("touchstart",function(e){
+    e.preventDefault();
+    moveNo();
+});
+
+function choose(place){
+
+    selectedPlace=place;
+
+    document.getElementById("second").classList.add("hidden");
+    document.getElementById("details").classList.remove("hidden");
+
+    const title=document.getElementById("detailTitle");
+    const desc=document.getElementById("detailDescription");
+    const emoji=document.getElementById("detailEmoji");
+    const fields=document.getElementById("extraFields");
+
+    fields.innerHTML="";
+
+    if(place.includes("Кино")){
+
+        emoji.innerHTML="🎬";
+        title.innerHTML="Выбираем фильм!";
+        desc.innerHTML="Какой жанр тебе больше нравится?";
+
+        fields.innerHTML=`
+        <div class="field">
+            <label>Любимый жанр фильма</label>
+            <select name="Жанр фильма" required>
+                <option value="">Выбери жанр 💗</option>
+                <option>Комедия 😂</option>
+                <option>Ужасы 👻</option>
+                <option>Романтика ❤️</option>
+                <option>Мелодрама 🥺</option>
+                <option>Фантастика 🚀</option>
+                <option>Боевик 💥</option>
+                <option>Детектив 🔎</option>
+                <option>Мультфильм 🧸</option>
+            </select>
+        </div>
+
+        <div class="field">
+            <label>Какой фильм хочешь посмотреть?</label>
+            <input name="Название фильма"
+            placeholder="Если есть идея, напиши...">
+        </div>
+        `;
+    }
+
+    else if(place.includes("Кафе")){
+
+        emoji.innerHTML="🍕";
+        title.innerHTML="Выбираем вкусняшки!";
+        desc.innerHTML="Что ты больше всего любишь кушать?";
+
+        fields.innerHTML=`
+        <div class="field">
+            <label>Выбери любимую еду (можно несколько)</label>
+
+            <label class="food-option">
+                <input type="checkbox" name="Любимая еда" value="Пицца 🍕">
+                Пицца 🍕
+            </label>
+
+            <label class="food-option">
+                <input type="checkbox" name="Любимая еда" value="Суши 🍣">
+                Суши 🍣
+            </label>
+
+            <label class="food-option">
+                <input type="checkbox" name="Любимая еда" value="Бургеры 🍔">
+                Бургеры 🍔
+            </label>
+
+            <label class="food-option">
+                <input type="checkbox" name="Любимая еда" value="Десерты 🍰">
+                Десерты 🍰
+            </label>
+
+            <label class="food-option">
+                <input type="checkbox" name="Любимая еда" value="Паста 🍝">
+                Паста 🍝
+            </label>
+
+            <label class="food-option">
+                <input type="checkbox" name="Любимая еда" value="Салаты 🥗">
+                Салаты 🥗
+            </label>
+
+            <label class="food-option">
+                <input type="checkbox" name="Любимая еда" value="Другое">
+                Другое
+            </label>
+        </div>
+
+        <div class="field">
+            <label>Любимый напиток 🥤</label>
+            <input name="Любимый напиток"
+            placeholder="Например, молочный коктейль...">
+        </div>
+        `;
+    }
+
+    else if(place.includes("Каток")){
+
+        emoji.innerHTML="⛸️";
+        title.innerHTML="На каток!";
+        desc.innerHTML="Ура! Будем вместе кататься! 💗";
+
+        fields.innerHTML="";
+    }
+
+    else{
+
+        emoji.innerHTML="🌆";
+        title.innerHTML="Куда прогуляемся?";
+        desc.innerHTML="Выбирай, где тебе было бы приятно погулять.";
+
+        fields.innerHTML=`
+        <div class="field">
+            <label>Где хочешь погулять?</label>
+            <select name="Место прогулки" required>
+                <option value="">Выбери место 💗</option>
+                <option>В парке 🌳</option>
+                <option>В центре города 🏙️</option>
+                <option>У воды 🌊</option>
+                <option>В красивом месте 🌸</option>
+                <option>Мне без разницы, главное вместе ❤️</option>
+            </select>
+        </div>
+        `;
+    }
+
+    document.getElementById("status").innerText="";
+    document.getElementById("sendBtn").disabled=false;
+    document.getElementById("sendBtn").innerText="Отправить ответы ❤️";
+}
+
+function goBack(){
+    document.getElementById("details").classList.add("hidden");
+    document.getElementById("second").classList.remove("hidden");
+}
+
+document.getElementById("answerForm").addEventListener("submit",async function(e){
+
+    e.preventDefault();
+
+    const button=document.getElementById("sendBtn");
+    const status=document.getElementById("status");
+
+    button.disabled=true;
+    button.innerText="Отправляем... 💗";
+    status.innerText="";
+
+    const data=new FormData(this);
+
+    data.append("Ответ","Да, пойду гулять ❤️");
+    data.append("Выбранное место",selectedPlace);
+    data.append("Источник","Сайт-приглашение");
+
+    try{
+
+        const response=await fetch(
+            "https://formspree.io/f/xdezdjjn",
+            {
+                method:"POST",
+                body:data,
+                headers:{
+                    "Accept":"application/json"
+                }
+            }
+        );
+
+        if(!response.ok){
+            throw new Error("Ошибка отправки");
+        }
+
+        document.getElementById("details").classList.add("hidden");
+        document.getElementById("third").classList.remove("hidden");
+
+    }
+
+    catch(error){
+
+        status.innerText="Не получилось отправить ответы. Попробуй ещё раз ❤️";
+
+        button.disabled=false;
+        button.innerText="Отправить ответы ❤️";
+
+    }
+
+});
+
+</script>
+
+</body>
+</html>
